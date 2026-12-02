@@ -45,11 +45,47 @@ export interface Settings {
   libRatings: RatingPick[]
   libRatingsPrev: RatingPick[] | null
   libGroups: number[]
+  libFolders?: string[] // 폴더 분류: hidden folders ('.' = 정리 폴더, else a 원본 폴더 as the PC names it)
   libFavOnly: boolean
   libSort: SortKey
   libDir: SortDir
   treeSort: 'name' | 'count' // 메뉴 tree: games / characters by name or image count
   thumbSize: 's' | 'm' | 'l'
+  // LLM for 한글 이름 (명부 이미지 / 게임 이름 / 캐릭터 적은 게임) — the PC's 설정 › LLM, kept on this phone
+  llmProvider: LlmProvider
+  llmKeys: Partial<Record<LlmProvider, string>>
+  llmModel: string
+  llmBaseUrl: string
+}
+
+export type LlmProvider = 'gemini' | 'groq' | 'openrouter' | 'mistral' | 'ollama' | 'custom'
+export const LLM_PRESETS: Record<LlmProvider, { llmBaseUrl: string; llmModel: string } | null> = {
+  gemini: { llmBaseUrl: '', llmModel: 'gemini-2.5-flash' },
+  groq: { llmBaseUrl: 'https://api.groq.com/openai/v1', llmModel: 'qwen/qwen3.8-27b' },
+  openrouter: { llmBaseUrl: 'https://openrouter.ai/api/v1', llmModel: 'google/gemma-4-31b-it:free' },
+  mistral: { llmBaseUrl: 'https://api.mistral.ai/v1', llmModel: 'mistral-large-latest' },
+  ollama: { llmBaseUrl: 'http://localhost:11434/v1', llmModel: 'gemma3:12b' },
+  custom: null
+}
+
+// 한글 이름: proposed shown names (system names stay).
+export interface NameChange {
+  kind: 'character' | 'affiliation' | 'series'
+  id: number
+  from: string
+  to: string
+  series?: string // its game, when a plan spans several
+}
+export interface NamePlan {
+  source: string
+  changes: NameChange[]
+  unmatched: number // names of mine the source had nothing for
+}
+// 학습 예약 waiting for the PC
+export interface LearnReservation {
+  tag: string
+  at: number
+  sent: boolean // written to the NAS (else still on the phone)
 }
 
 export interface ProgressEvent {
@@ -98,6 +134,7 @@ export interface LibraryFilter {
   node: LibraryNode
   ratings: RatingPick[] // all three = no rating filter (unrated images included)
   groups?: number[] // only pictures in one of these groups (empty / absent = no group filter)
+  folders?: string[] // 폴더 분류: hidden folders ('.' = 정리 폴더, else a 원본 폴더 path)
   favOnly?: boolean // 즐겨찾기만 (within the node)
   q: string
   sort: SortKey
@@ -147,6 +184,7 @@ export type TreeCounts = {
 export interface LibraryTree {
   series: TreeSeries[]
   groups: { id: number; name: string; count: number; shown?: number }[]
+  folders?: { path: string; count: number }[] // 폴더 분류: '.' = 정리 폴더, then the PC's 원본 폴더 with pictures
   counts: TreeCounts
   shown?: TreeCounts // the same with the rating filter (absent when nothing is filtered)
   dups: number | null // images in near-duplicate groups (null = not checked yet)

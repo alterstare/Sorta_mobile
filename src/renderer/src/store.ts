@@ -5,7 +5,7 @@ import type { ImageItem, LibraryFilter, LibraryNode, LibraryTree, ProgressEvent,
 
 export type View = 'library' | 'review' | 'manage' | 'settings' | 'upload'
 export type ThumbSize = 's' | 'm' | 'l'
-export type CharTab = 'manage' | 'org'
+export type CharTab = 'manage' | 'org' | 'learn'
 
 // A finished job stays on the activity list until cleared (Halftone's bar).
 export type Job = ProgressEvent & { endedAt?: number }
@@ -59,6 +59,7 @@ interface State {
   setRatings: (r: RatingPick[], prev?: RatingPick[] | null) => void
   setSort: (k: SortKey) => void
   setGroupFilter: (ids: number[]) => void
+  setFolderFilter: (hidden: string[]) => void
   setFavOnly: (on: boolean) => void
   reshuffle: () => void
   setDir: (d: SortDir) => void
@@ -131,6 +132,7 @@ export const useStore = create<State>((set, get) => ({
         ...(ses ? { node: ses.node, q: ses.q, seed: ses.seed ?? get().filter.seed } : {}),
         ratings: settings.libRatings,
         groups: settings.libGroups,
+        folders: settings.libFolders ?? [],
         favOnly: settings.libFavOnly,
         sort: settings.libSort,
         dir: settings.libDir
@@ -164,7 +166,7 @@ export const useStore = create<State>((set, get) => ({
   refreshLibrary: async () => {
     const f = get().filter
     const seq = ++librarySeq
-    const [tree, images] = await Promise.all([window.api.tree(f.ratings, f.groups), window.api.images(f)])
+    const [tree, images] = await Promise.all([window.api.tree(f.ratings, f.groups, f.folders), window.api.images(f)])
     if (seq !== librarySeq) return
     const ids = new Set(images.map((i) => i.id))
     const selected = new Set([...get().selected].filter((id) => ids.has(id)))
@@ -191,6 +193,11 @@ export const useStore = create<State>((set, get) => ({
   setGroupFilter: (groups) => {
     set({ filter: { ...get().filter, groups }, viewerIndex: null })
     void get().saveSettings({ libGroups: groups })
+    void get().refreshLibrary()
+  },
+  setFolderFilter: (folders) => {
+    set({ filter: { ...get().filter, folders }, viewerIndex: null })
+    void get().saveSettings({ libFolders: folders })
     void get().refreshLibrary()
   },
   setFavOnly: (favOnly) => {

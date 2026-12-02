@@ -26,6 +26,7 @@ import { joinPath } from './native'
 export interface MSeries {
   id: number
   name: string
+  sys?: string // system name when a 표시 이름 is shown (translated)
   aliases: string[]
   tag: string | null
   wiki: string | null
@@ -34,6 +35,7 @@ export interface MAff {
   id: number
   sid: number
   name: string
+  sys?: string
   aliases: string[]
   parent: number | null
   order: number
@@ -42,6 +44,7 @@ export interface MChar {
   id: number
   key?: string // pack key (c12): names it to the PC
   name: string
+  sys?: string
   aliases: string[]
   tag: string | null
   sid: number
@@ -115,8 +118,8 @@ export class Model {
     const charKey = new Map<string, number>()
     const sids: number[] = []
     // 표시 이름: shown and sent in edits (PC matches it); the system name stays an alias
-    const shownName = (x: { name: string; display?: string; aliases: string[] }): { name: string; aliases: string[] } =>
-      x.display && x.display !== x.name ? { name: x.display, aliases: [x.name, ...x.aliases] } : { name: x.name, aliases: x.aliases }
+    const shownName = (x: { name: string; display?: string; aliases: string[] }): { name: string; sys?: string; aliases: string[] } =>
+      x.display && x.display !== x.name ? { name: x.display, sys: x.name, aliases: [x.name, ...x.aliases] } : { name: x.name, aliases: x.aliases }
     p.series.forEach((s, i) => {
       const sid = i + 1
       sids.push(sid)
@@ -342,6 +345,88 @@ export class Model {
         if (img) this.gone.add(img.id)
         return
       }
+      case 'aliases': {
+        const id = this.resolveChar(e.char, false)
+        const c = id === null ? undefined : this.chars.get(id)
+        if (c) c.aliases = [...new Set(e.aliases.map((a) => a.trim()).filter(Boolean))]
+        return
+      }
+      case 'moveChar': {
+        const s = this.seriesByName(e.series, true)
+        if (!s) return
+        for (const r of e.chars) {
+          const id = this.resolveChar(r, false)
+          if (id === null) continue
+          for (const x of this.chars.values())
+            if (x.id === id || x.parent === id) {
+              x.sid = s.id
+              x.aff = null
+            }
+        }
+        return
+      }
+      case 'merge': {
+        const into = this.resolveChar(e.into, false)
+        const t = into === null ? undefined : this.chars.get(into)
+        if (!t) return
+        for (const r of e.chars) {
+          const id = this.resolveChar(r, false)
+          const f = id === null ? undefined : this.chars.get(id)
+          if (!f || f.id === t.id) continue
+          t.aliases = [...new Set([...t.aliases, f.name, ...f.aliases, ...(f.tag ? [f.tag] : [])])].filter((a) => a !== t.name)
+          for (const i of this.images) {
+            if (!i) continue
+            const had = i.rows.some((x) => x.c === t.id)
+            i.rows = i.rows.filter((x) => !(x.c === f.id && had)).map((x) => (x.c === f.id ? { ...x, c: t.id } : x))
+          }
+          for (const x of this.chars.values()) if (x.parent === f.id) x.parent = t.id
+          this.chars.delete(f.id)
+        }
+        return
+      }
+      case 'moveAff': {
+        const s = this.seriesByName(e.series, false)
+        const a = s ? this.affByName(s.id, e.name) : null
+        const parent = s && e.parent !== null ? this.affByName(s.id, e.parent) : null
+        if (!s || !a || (e.parent !== null && !parent)) return
+        const pid = parent?.id ?? null
+        for (let p = pid; p !== null; p = this.affs.get(p)?.parent ?? null) if (p === a.id) return // under itself
+        const sibs = [...this.affs.values()]
+          .filter((x) => x.sid === s.id && x.parent === pid && x.id !== a.id)
+          .sort((x, y) => x.order - y.order || x.id - y.id)
+        sibs.splice(Math.max(0, Math.min(e.index, sibs.length)), 0, a)
+        sibs.forEach((x, i) => {
+          x.parent = pid
+          x.order = i
+        })
+        return
+      }
+      case 'names': {
+        const rename = (x: { name: string; sys?: string; aliases: string[] }, to: string): void => {
+          x.aliases = [...new Set([...x.aliases, x.name])].filter((n) => n !== to)
+          x.sys = x.sys ?? x.name
+          x.name = to
+        }
+        for (const c of e.changes) {
+          const to = c.to.trim()
+          if (!to) continue
+          if (c.kind === 'series') {
+            const s = this.seriesByName(c.name, false)
+            if (s) rename(s, to)
+          } else if (c.kind === 'character') {
+            const id = this.resolveChar({ k: c.k, name: c.name, series: c.series }, false)
+            const ch = id === null ? undefined : this.chars.get(id)
+            if (ch) rename(ch, to)
+          } else {
+            const s = this.seriesByName(c.series, false)
+            const a = s ? this.affByName(s.id, c.name) : null
+            if (a) rename(a, to)
+          }
+        }
+        return
+      }
+      case 'learn':
+        return // the PC's job
       case 'group': {
         const g = this.groupByName(e.name, false)
         if (e.action === 'create') this.groupByName(e.name, true)
@@ -374,9 +459,14 @@ export class Model {
 
   // ---- read side ----
 
-  private visible(img: MImage, ratings: RatingPick[], groups: number[]): boolean {
+  // 폴더 분류 (the PC's): '.' = the 정리 폴더, else the 원본 폴더 a picture waits in
+  private folderOf(img: MImage): string {
+    return img.r === undefined ? '.' : (this.roots[img.r] ?? '.')
+  }
+  private visible(img: MImage, ratings: RatingPick[], groups: number[], folders: string[] = []): boolean {
     if (ratings.length < ALL_RATINGS.length && !ALL_RATINGS.filter((r) => ratings.includes(r)).includes(img.rating as RatingPick)) return false
     if (groups.length && !img.groups.some((g) => groups.includes(g))) return false
+    if (folders.length && folders.includes(this.folderOf(img))) return false
     return true
   }
   private root(id: number): number {
@@ -386,8 +476,8 @@ export class Model {
     return i.classified && i.kind !== 'other' && i.kind !== 'original' && !i.go && !i.rows.some((r) => SORTED(r) || r.st === 'pending')
   }
 
-  tree(ratings: RatingPick[] = ALL_RATINGS, groupFilter: number[] = []): LibraryTree {
-    const filtered = ratings.length < ALL_RATINGS.length || groupFilter.length > 0
+  tree(ratings: RatingPick[] = ALL_RATINGS, groupFilter: number[] = [], folders: string[] = []): LibraryTree {
+    const filtered = ratings.length < ALL_RATINGS.length || groupFilter.length > 0 || folders.length > 0
     type C = {
       own: Map<number, number>
       root: Map<number, number>
@@ -448,7 +538,7 @@ export class Model {
       return { own: size(own), root: size(root), series: size(series), aff: size(aff), groupShots, groups, counts }
     }
     const all = count(() => true)
-    const f = filtered ? count((i) => this.visible(i, ratings, groupFilter)) : null
+    const f = filtered ? count((i) => this.visible(i, ratings, groupFilter, folders)) : null
     const shown = (m: Exclude<keyof C, 'counts'>, k: number): number | undefined => (f ? (f[m].get(k) ?? 0) : undefined)
 
     const seriesMap = new Map<number, LibraryTree['series'][number]>()
@@ -511,7 +601,10 @@ export class Model {
     const groups = [...this.groups.values()]
       .sort((a, b) => a.order - b.order || a.id - b.id)
       .map((g) => ({ id: g.id, name: g.name, count: all.groups.get(g.id) ?? 0, shown: f ? (f.groups.get(g.id) ?? 0) : undefined }))
-    return { series, groups, counts: all.counts, shown: f?.counts, dups: null, ignored: [] }
+    const inFolder = new Map<string, number>()
+    for (const i of this.live()) inFolder.set(this.folderOf(i), (inFolder.get(this.folderOf(i)) ?? 0) + 1)
+    const folderList = ['.', ...this.roots.filter((r) => inFolder.get(r))].map((path) => ({ path, count: inFolder.get(path) ?? 0 }))
+    return { series, groups, folders: folderList, counts: all.counts, shown: f?.counts, dups: null, ignored: [] }
   }
 
   private item(i: MImage): ImageItem {
@@ -620,7 +713,7 @@ export class Model {
           break
       }
       if (f.favOnly && !i.fav) return false
-      if (!this.visible(i, f.ratings, f.groups ?? [])) return false
+      if (!this.visible(i, f.ratings, f.groups ?? [], f.folders ?? [])) return false
       return !q || matchQ(i)
     }
     return sortItems(this.live().filter(pass).map((i) => this.item(i)), f)

@@ -1147,7 +1147,7 @@ button:active {
   border-color: var(--accent);
 }
 .picker-box input,
-.picker-new input {
+.picker-new > input {
   flex: 1;
   min-width: 0;
   border: none;
@@ -1162,14 +1162,14 @@ button:active {
   flex-direction: column;
   gap: 6px;
 }
-.picker-new input {
+.picker-new > input {
   flex: none; /* the shared flex: 1 above squashes it in this column */
   height: 34px;
   padding: 0 10px;
   border: 1px solid var(--line);
   border-radius: var(--r4);
 }
-.picker-new input:focus {
+.picker-new > input:focus {
   border-color: var(--accent);
 }
 .picker-list {
@@ -2023,7 +2023,7 @@ kbd {
 .search-box,
 .tag-input,
 .picker-box,
-.picker-new input,
+.picker-new > input,
 .reset-btn,
 .status-cancel,
 .toast-x,

@@ -6,6 +6,7 @@ import { FactCheckIcon, MenuIcon, PersonIcon, PhotoLibraryIcon, SettingsIcon, Up
 import Library from './components/Library'
 import ManageView from './components/ManageView'
 import OrgView from './components/OrgView'
+import LearnView from './components/LearnView'
 import Review from './components/Review'
 import SettingsView from './components/SettingsView'
 import UploadView from './components/UploadView'
@@ -15,7 +16,7 @@ import { GroupShotDialog, NewGroupDialog, TrashDialog } from './components/Image
 import { native } from '../../backend/native'
 import { arrowText } from './arrowText'
 
-// 관리: 캐릭터 / 소속 tabs (under the page title).
+// 관리: 캐릭터 / 소속 / 학습 tabs (under the page title), as on the PC.
 function CharactersView(): JSX.Element {
   const tab = useStore((s) => s.charTab)
   const setTab = useStore((s) => s.setCharTab)
@@ -24,7 +25,8 @@ function CharactersView(): JSX.Element {
       {(
         [
           ['manage', '캐릭터'],
-          ['org', '소속']
+          ['org', '소속'],
+          ['learn', '학습']
         ] as const
       ).map(([k, label]) => (
         <button key={k} className={`mini ${tab === k ? 'on' : ''}`} onClick={() => setTab(k)}>
@@ -33,7 +35,8 @@ function CharactersView(): JSX.Element {
       ))}
     </div>
   )
-  return tab === 'manage' ? <ManageView tabs={tabs} /> : <OrgView tabs={tabs} />
+  if (tab === 'manage') return <ManageView tabs={tabs} />
+  return tab === 'org' ? <OrgView tabs={tabs} /> : <LearnView tabs={tabs} />
 }
 
 // Top bar: ☰ · 라이브러리 · 검토 · 관리 … 올리기 · 설정 (icons only).

@@ -1,10 +1,10 @@
 // window.api: the library from the NAS (model.ts + edits.ts), the NAS
 // connections and 올리기. Installed once before the screens mount.
 import type { Api, JobSummary, LibStatus } from '../shared/ipc'
-import type { MobileEdit } from '../shared/mobile'
+import type { MobileEdit, NameEdit } from '../shared/mobile'
 import { PACK_FORMAT, PACK_VERSION } from '../shared/pack'
 import type { Pack } from '../shared/pack'
-import type { Rating, Settings } from '../shared/types'
+import type { NameChange, Rating, Settings } from '../shared/types'
 import { SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { Model } from './model'
 import type { MImage } from './model'
@@ -13,6 +13,8 @@ import { cancelJob, emitChanged, emitToast, job, on } from './bus'
 import { imgUrl, isNas, joinPath, localThumbUrl, native, rawUrl, thumbUrl } from './native'
 import { loadSettings, saveSettings } from './settings'
 import { deleteUploaded, uploadAll, uploadList } from './upload'
+import * as names from './names'
+import { booruTags } from './net'
 import { checkForUpdate, installUpdate, onUpdate, updateStatus } from './update'
 
 let model = new Model()
@@ -157,7 +159,7 @@ const api: Api = {
   },
   appVersion: async () => (await native.appInfo()).version,
 
-  tree: async (ratings, groups) => model.tree(ratings, groups),
+  tree: async (ratings, groups, folders) => model.tree(ratings, groups, folders),
   images: async (f) => model.images_(f),
   imageUrl: (p) => {
     const nl = p.indexOf('\n')
@@ -315,6 +317,96 @@ const api: Api = {
     }
     need().record('소속 지정', before, after)
   },
+  setAliases: async (id, aliases) => {
+    const c = model.chars.get(id)
+    const ref = model.charRef(id)
+    if (!c || !ref) return
+    const at = Date.now()
+    need().record('별칭 변경', [{ op: 'aliases', at, char: ref, aliases: c.aliases }], [{ op: 'aliases', at, char: ref, aliases }])
+  },
+  setSeries: async (ids, series) => {
+    const to = series.trim()
+    if (!to) throw new Error('게임 이름이 비어 있습니다')
+    const s = model.seriesByName(to, false)
+    const at = Date.now()
+    const before: MobileEdit[] = []
+    const refs = []
+    for (const id of ids) {
+      const c = model.chars.get(id)
+      const ref = model.charRef(id)
+      if (!c || !ref) continue
+      if (s && [...model.chars.values()].some((x) => x.sid === s.id && x.id !== id && x.name === c.name))
+        throw new Error(`"${to}"에 "${c.name}"이(가) 이미 있습니다 — 합치기를 쓰세요`)
+      // undo: back to its game, then its 소속 there
+      before.push({ op: 'moveChar', at, chars: [{ ...ref, series: to }], series: ref.series })
+      if (c.aff !== null) before.push({ op: 'place', at, char: ref, path: model.affPath(c.aff) })
+      refs.push(ref)
+    }
+    need().record('게임 변경', before, [{ op: 'moveChar', at, chars: refs, series: to }])
+  },
+  mergeCharacters: async (ids, into) => {
+    const target = model.charRef(into)
+    const chars = ids.filter((x) => x !== into).map((x) => model.charRef(x)).filter((x): x is NonNullable<typeof x> => !!x)
+    if (!target || !chars.length) return
+    // not undone on the phone (the PC's Ctrl+Z can)
+    need().apply({ op: 'merge', at: Date.now(), chars, into: target })
+  },
+  moveAffiliation: async (id, parentId, index) => {
+    const a = model.affs.get(id)
+    if (!a) return
+    for (let p = parentId; p !== null; p = model.affs.get(p)?.parent ?? null) if (p === id) throw new Error('자기 자신이나 하위 소속 아래로는 옮길 수 없습니다')
+    const series = model.series.get(a.sid)!.name
+    const nameOf = (p: number | null): string | null => (p === null ? null : (model.affs.get(p)?.name ?? null))
+    const sibs = (p: number | null): number[] =>
+      [...model.affs.values()]
+        .filter((x) => x.sid === a.sid && x.parent === p && x.id !== id)
+        .sort((x, y) => x.order - y.order || x.id - y.id)
+        .map((x) => x.id)
+    const oldIndex = [...model.affs.values()]
+      .filter((x) => x.sid === a.sid && x.parent === a.parent)
+      .sort((x, y) => x.order - y.order || x.id - y.id)
+      .findIndex((x) => x.id === id)
+    const at = Date.now()
+    need().record(
+      '소속 위치 변경',
+      [{ op: 'moveAff', at, series, name: a.name, parent: nameOf(a.parent), index: oldIndex }],
+      [{ op: 'moveAff', at, series, name: a.name, parent: nameOf(parentId), index: Math.min(index, sibs(parentId).length) }]
+    )
+  },
+  gameDataSite: (series) => names.gameDataSite(model, series),
+  namesFromGameData: (series) => names.planFromGameData(model, series),
+  namesFromRoster: (series, data, mime) => names.planFromRoster(model, loadSettings(), series, { data, mime }),
+  namesForTitles: () => names.planSeriesTitles(model, loadSettings()),
+  namesForSmallGames: (max) => names.planSmallGames(model, loadSettings(), max),
+  applyNames: async (changes, source) => {
+    const at = Date.now()
+    const edit = (kind: NameEdit['kind'], id: number, name: string, to: string): NameEdit | null => {
+      if (kind === 'series') return model.series.get(id) ? { kind, series: name, name, to } : null
+      if (kind === 'character') {
+        const r = model.charRef(id)
+        return r ? { kind, series: r.series, name, k: r.k, to } : null
+      }
+      const a = model.affs.get(id)
+      return a ? { kind, series: model.series.get(a.sid)?.name ?? '', name, to } : null
+    }
+    const cur = (c: NameChange): string =>
+      (c.kind === 'series' ? model.series.get(c.id) : c.kind === 'character' ? model.chars.get(c.id) : model.affs.get(c.id))?.name ?? c.from
+    // series names first change last, so characters / 소속 still find their game
+    const order = [...changes].sort((a, b) => Number(a.kind === 'series') - Number(b.kind === 'series'))
+    const redo = order.map((c) => edit(c.kind, c.id, cur(c), c.to)).filter((x): x is NameEdit => !!x)
+    if (!redo.length) return 0
+    // undo: games back first, then the rest (named in their game's old name)
+    const undo = [...redo].reverse().map((c) => ({ ...c, name: c.to, series: c.kind === 'series' ? c.to : c.series, to: c.name }))
+    need().record(`한글 이름 (${source})`, [{ op: 'names', at, source, changes: undo }], [{ op: 'names', at, source, changes: redo }])
+    return redo.length
+  },
+  booruTags: (q) => booruTags(q),
+  learnReserve: async (tags) => {
+    const list = tags.map((t) => t.trim()).filter(Boolean)
+    if (list.length) need().apply({ op: 'learn', at: Date.now(), tags: list })
+  },
+  learnReserved: async () => (edits ? edits.learnReserved() : []),
+  learnCancel: async (tag) => edits?.learnCancel(tag),
   pendingEdits: () => edits?.waiting ?? 0,
   trash: async (ids) => {
     const e = need()

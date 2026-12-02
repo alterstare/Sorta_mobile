@@ -7,6 +7,7 @@ import { useStore } from '../store'
 import { useBack } from '../touch'
 import type { ImageItem } from '../../../shared/types'
 import ContextMenu from './ContextMenu'
+import { Select } from './Combo'
 import type { MenuItem } from './ContextMenu'
 import { AddIcon, CheckIcon, ContentCopyIcon, DeleteIcon, DownloadIcon, GroupsIcon, FavoriteIcon, StarIcon } from './icons'
 import { characterNames, characterTags, copyNames, copyText, createGroup, setStars, toggleFavorite, toggleGroup } from '../collect'
@@ -117,23 +118,12 @@ export function GroupShotDialog(): JSX.Element | null {
           <h2>단체 사진으로 분류</h2>
         </div>
         <div className="row-desc">누가 있는지는 정하지 않습니다. 게임을 고르면 정리 폴더의 게임/단체, 모르면 단체 폴더로 옮겨집니다.</div>
-        <select
-          className="tag-input"
-          autoFocus
+        <Select
+          className="group-game"
           value={pick}
-          onChange={(e) => setPick(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') void go()
-            if (e.key === 'Escape') close()
-          }}
-        >
-          <option value="">게임 미지정</option>
-          {list.map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
+          options={[['', '게임 미지정'] as const, ...list.map((n) => [n, n] as const)]}
+          onChange={setPick}
+        />
         <div className="modal-foot">
           <button className="btn primary" onClick={() => void go()}>
             <GroupsIcon />

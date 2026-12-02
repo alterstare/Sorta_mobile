@@ -25,7 +25,11 @@ export const DEFAULT_SETTINGS: Settings = {
   libSort: 'date',
   libDir: 'desc',
   treeSort: 'name',
-  thumbSize: 's'
+  thumbSize: 's',
+  llmProvider: 'gemini',
+  llmKeys: {},
+  llmModel: 'gemini-2.5-flash',
+  llmBaseUrl: ''
 }
 
 export function loadSettings(): Settings {

@@ -9,8 +9,11 @@ import type { NasConnInfo } from '../../../shared/ipc'
 import { CheckIcon, FolderIcon, FolderOpenIcon, KeyboardArrowLeftIcon, LanIcon, RefreshIcon } from './icons'
 import { Sheet } from './Library'
 import Stepper from './Stepper'
+import { Select } from './Combo'
 import { nasParts, nasPath } from '../../../backend/native'
 import { arrowText } from '../arrowText'
+import { LLM_PRESETS } from '../../../shared/types'
+import type { LlmProvider } from '../../../shared/types'
 
 // "/nas/<id>/photo/sorted" → "photo/sorted" (the connection named once above)
 const shown = (p: string): string => (p.startsWith('/nas/') ? '/' + nasParts(p).rel : p)
@@ -218,6 +221,86 @@ export default function SettingsView(): JSX.Element {
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="card">
+        <h2>LLM</h2>
+        <div className="row-desc">
+          {arrowText('관리 → 캐릭터 → 한글 이름의 명부 이미지 · 게임 이름 · 캐릭터 적은 게임 번역에 씁니다. 명부 이미지는 그림을 읽을 수 있는(비전) 모델이어야 합니다.')}
+        </div>
+        <div className="row">
+          <div className="row-text">
+            <div className="row-title">공급자</div>
+            <div className="row-desc">
+              {settings.llmProvider === 'gemini'
+                ? 'Google AI Studio(aistudio.google.com)에서 API 키를 받습니다. 무료 사용량이 있습니다.'
+                : settings.llmProvider === 'ollama'
+                  ? 'Ollama 서버입니다. 키가 필요 없습니다 (휴대폰에서 닿는 주소여야 합니다).'
+                  : settings.llmProvider === 'custom'
+                    ? 'OpenAI 호환 API의 주소와 모델을 직접 넣습니다.'
+                    : 'OpenAI 호환 API입니다. 공급자 사이트에서 API 키를 받습니다.'}
+            </div>
+          </div>
+          <Select
+            className="llm-provider"
+            value={settings.llmProvider}
+            options={
+              [
+                ['gemini', 'Gemini'],
+                ['groq', 'Groq'],
+                ['openrouter', 'OpenRouter'],
+                ['mistral', 'Mistral'],
+                ['ollama', 'Ollama'],
+                ['custom', '직접 입력']
+              ] as [LlmProvider, string][]
+            }
+            onChange={(v) => void saveSettings({ llmProvider: v, ...(LLM_PRESETS[v] ?? {}) })}
+          />
+        </div>
+        {settings.llmProvider !== 'ollama' && (
+          <div className="row">
+            <div className="row-text">
+              <div className="row-title">API 키</div>
+              <div className="row-desc">공급자마다 따로 저장합니다. 이 휴대폰에만 저장하고 NAS에는 올리지 않습니다.</div>
+            </div>
+            <input
+              className="tag-input llm-field"
+              type="password"
+              value={settings.llmKeys[settings.llmProvider] ?? ''}
+              placeholder="API 키"
+              spellCheck={false}
+              onChange={(e) => void saveSettings({ llmKeys: { ...settings.llmKeys, [settings.llmProvider]: e.target.value } })}
+            />
+          </div>
+        )}
+        <div className="row">
+          <div className="row-text">
+            <div className="row-title">모델</div>
+            <div className="row-desc">공급자를 고르면 기본 모델이 들어갑니다.</div>
+          </div>
+          <input
+            className="tag-input llm-field"
+            value={settings.llmModel}
+            placeholder="모델 이름"
+            spellCheck={false}
+            onChange={(e) => void saveSettings({ llmModel: e.target.value })}
+          />
+        </div>
+        {(settings.llmProvider === 'ollama' || settings.llmProvider === 'custom') && (
+          <div className="row">
+            <div className="row-text">
+              <div className="row-title">Base URL</div>
+              <div className="row-desc">OpenAI 호환 주소 (…/v1)</div>
+            </div>
+            <input
+              className="tag-input llm-field"
+              value={settings.llmBaseUrl}
+              placeholder="https://…/v1"
+              spellCheck={false}
+              onChange={(e) => void saveSettings({ llmBaseUrl: e.target.value })}
+            />
+          </div>
+        )}
       </section>
 
       <section className="card">

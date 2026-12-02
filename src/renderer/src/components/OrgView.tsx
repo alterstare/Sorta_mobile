@@ -1,7 +1,11 @@
 // 관리 › 소속 (phone): one game's 조직도 as an indented tree. 소속 미지정
 // stays on top; tap any character to pick its 소속 (or make a new one). Boxes
-// get sub-소속 (＋) and new names (✎). Moving boxes / deleting stay on the PC.
-import { useEffect, useMemo, useState } from 'react'
+// get sub-소속 (＋) and new names (✎). Long press a character or a box, then
+// drag: a character goes into the box it is dropped on (소속 미지정 = none); a
+// box goes above / below another (same level) or into it (middle). Deleting
+// stays on the PC.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Select } from './Combo'
 import type { JSX, ReactNode } from 'react'
 import { useStore } from '../store'
 import { useKeptScroll } from '../keep'
@@ -12,9 +16,23 @@ import { Opt, Sheet } from './Library'
 import { orgRows, useAct } from './ManageView'
 
 const LAST_GAME = 'sorta.org.game'
+const HOLD_MS = 480
+
+type Drag = { kind: 'char' | 'aff'; id: number; name: string }
+// where it would land: a box (before / into / after it), 소속 미지정, or the top level
+type Over = { to: 'aff'; id: number; where: 'before' | 'into' | 'after' } | { to: 'none' } | { to: 'top' }
 
 export default function OrgView({ tabs }: { tabs: ReactNode }): JSX.Element {
-  const pageRef = useKeptScroll<HTMLDivElement>('org')
+  const keepScroll = useKeptScroll<HTMLDivElement>('org')
+  const page = useRef<HTMLDivElement | null>(null)
+  // one stable ref (a new function each render re-ran the scroll keeper: an update loop)
+  const setPage = useCallback(
+    (el: HTMLDivElement | null) => {
+      page.current = el
+      keepScroll(el)
+    },
+    [keepScroll]
+  )
   const libraryVersion = useStore((s) => s.libraryVersion)
   const [games, setGames] = useState<{ name: string; n: number }[]>([])
   const [game, setGame] = useState<string>(() => {
@@ -63,8 +81,151 @@ export default function OrgView({ tabs }: { tabs: ReactNode }): JSX.Element {
   }, [chart])
   const unplaced = members.get(null) ?? []
 
+  // ---- long press + drag ----
+  const [drag, setDrag] = useState<Drag | null>(null)
+  const [over, setOver] = useState<Over | null>(null)
+  const ghost = useRef<HTMLDivElement>(null)
+  const hold = useRef<{ timer: ReturnType<typeof setTimeout> | null; x: number; y: number }>({ timer: null, x: 0, y: 0 })
+  const dragged = useRef(false) // the click after a drop is not a tap
+  const overRef = useRef<Over | null>(null)
+  overRef.current = over
+  const nodeOf = (id: number): OrgNode | undefined => chart?.nodes.find((n) => n.id === id)
+  const inside = (id: number, root: number): boolean => {
+    for (let p: number | null = id; p !== null; p = nodeOf(p)?.parentId ?? null) if (p === root) return true
+    return false
+  }
+  const holdHandlers = (d: Drag): Partial<React.HTMLAttributes<HTMLElement>> => ({
+    onTouchStart: (e) => {
+      if (e.touches.length > 1) return
+      const t = e.touches[0]
+      hold.current.x = t.clientX
+      hold.current.y = t.clientY
+      if (hold.current.timer) clearTimeout(hold.current.timer)
+      hold.current.timer = setTimeout(() => {
+        hold.current.timer = null
+        navigator.vibrate?.(15)
+        dragged.current = true
+        setDrag(d)
+      }, HOLD_MS)
+    },
+    onTouchMove: (e) => {
+      const t = e.touches[0]
+      if (hold.current.timer && (Math.abs(t.clientX - hold.current.x) > 10 || Math.abs(t.clientY - hold.current.y) > 10)) {
+        clearTimeout(hold.current.timer)
+        hold.current.timer = null
+      }
+    },
+    onTouchEnd: () => {
+      if (hold.current.timer) clearTimeout(hold.current.timer)
+      hold.current.timer = null
+    },
+    onContextMenu: (e) => e.preventDefault()
+  })
+  // While dragging: the finger moves the ghost (page scroll held, edges
+  // scroll the page), lifting it drops.
+  useEffect(() => {
+    if (!drag) return
+    let x = hold.current.x
+    let y = hold.current.y
+    let frame = 0
+    const place = (): void => {
+      if (ghost.current) ghost.current.style.transform = `translate(${x}px, ${y}px)`
+      const el = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-drop]')
+      let o: Over | null = null
+      const v = el?.dataset.drop
+      if (v === 'none') o = { to: drag.kind === 'char' ? 'none' : 'top' }
+      else if (v === 'top') o = drag.kind === 'aff' ? { to: 'top' } : null
+      else if (v?.startsWith('aff:')) {
+        const id = Number(v.slice(4))
+        if (drag.kind === 'char') o = { to: 'aff', id, where: 'into' }
+        else if (!inside(id, drag.id)) {
+          const r = el!.getBoundingClientRect()
+          const k = (y - r.top) / r.height
+          o = { to: 'aff', id, where: k < 0.3 ? 'before' : k > 0.7 ? 'after' : 'into' }
+        }
+      }
+      if (JSON.stringify(o) !== JSON.stringify(overRef.current)) setOver(o)
+    }
+    const tick = (): void => {
+      const p = page.current
+      if (p) {
+        const r = p.getBoundingClientRect()
+        const edge = 70
+        const dy = y < r.top + edge ? -(r.top + edge - y) / 4 : y > r.bottom - edge ? (y - (r.bottom - edge)) / 4 : 0
+        if (dy) {
+          p.scrollTop += dy
+          place()
+        }
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    const move = (e: TouchEvent): void => {
+      e.preventDefault()
+      x = e.touches[0].clientX
+      y = e.touches[0].clientY
+      place()
+    }
+    const end = (): void => {
+      const o = overRef.current
+      setDrag(null)
+      setOver(null)
+      setTimeout(() => (dragged.current = false), 50)
+      if (o) drop(drag, o)
+    }
+    const cancel = (): void => {
+      setDrag(null)
+      setOver(null)
+      setTimeout(() => (dragged.current = false), 50)
+    }
+    place()
+    frame = requestAnimationFrame(tick)
+    document.addEventListener('touchmove', move, { passive: false })
+    document.addEventListener('touchend', end)
+    document.addEventListener('touchcancel', cancel)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('touchmove', move)
+      document.removeEventListener('touchend', end)
+      document.removeEventListener('touchcancel', cancel)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drag])
+
+  function drop(d: Drag, o: Over): void {
+    if (d.kind === 'char') {
+      const to = o.to === 'aff' ? o.id : null
+      const cur = chart?.characters.find((c) => c.id === d.id)?.affiliationId ?? null
+      if (to !== cur) void act(() => window.api.placeCharacters([d.id], to), to === null ? '소속 해제' : '소속 지정')
+      return
+    }
+    // a box: the parent and its place among the parent's other boxes
+    const sibsOf = (p: number | null): OrgNode[] => (kids.get(p) ?? []).filter((n) => n.id !== d.id)
+    let parent: number | null = null
+    let index = sibsOf(null).length
+    if (o.to === 'aff') {
+      if (o.where === 'into') {
+        parent = o.id
+        index = sibsOf(o.id).length
+      } else {
+        parent = nodeOf(o.id)?.parentId ?? null
+        const i = sibsOf(parent).findIndex((n) => n.id === o.id)
+        index = o.where === 'before' ? i : i + 1
+      }
+    }
+    const cur = nodeOf(d.id)
+    if (cur && cur.parentId === parent && (kids.get(parent) ?? []).findIndex((n) => n.id === d.id) === index) return
+    void act(() => window.api.moveAffiliation(d.id, parent, index), '소속 위치 변경')
+  }
+
+  const dropCls = (id: number): string =>
+    over?.to === 'aff' && over.id === id ? (drag?.kind === 'char' || over.where === 'into' ? ' drop-into' : ` drop-${over.where}`) : ''
   const chip = (c: OrgCharacter): JSX.Element => (
-    <button key={c.id} className="tag-chip org-char" onClick={() => setAssign(c)}>
+    <button
+      key={c.id}
+      className={`tag-chip org-char ${drag?.kind === 'char' && drag.id === c.id ? 'm-dragging' : ''}`}
+      {...holdHandlers({ kind: 'char', id: c.id, name: c.name })}
+      onClick={() => !dragged.current && setAssign(c)}
+    >
       {c.name}
     </button>
   )
@@ -72,9 +233,9 @@ export default function OrgView({ tabs }: { tabs: ReactNode }): JSX.Element {
     (kids.get(parent) ?? []).map((n) => {
       const chars = members.get(n.id) ?? []
       return (
-        <div key={n.id} className="m-org-node" style={{ '--depth': depth } as React.CSSProperties}>
-          <div className="m-org-box">
-            <div className="org-head">
+        <div key={n.id} className={`m-org-node ${drag?.kind === 'aff' && drag.id === n.id ? 'm-dragging' : ''}`} style={{ '--depth': depth } as React.CSSProperties}>
+          <div className={`m-org-box${dropCls(n.id)}`} data-drop={`aff:${n.id}`}>
+            <div className="org-head" {...holdHandlers({ kind: 'aff', id: n.id, name: n.name })}>
               <span className="org-name" title={n.aliases.length ? `이전 이름: ${n.aliases.join(', ')}` : undefined}>
                 {n.name}
               </span>
@@ -95,19 +256,16 @@ export default function OrgView({ tabs }: { tabs: ReactNode }): JSX.Element {
     })
 
   return (
-    <div ref={pageRef} className="page org">
+    <div
+      ref={setPage}
+      className={`page org ${drag ? 'm-org-dragging' : ''}`}
+    >
       <div className="page-head stack">
         <h1>관리</h1>
         {tabs}
       </div>
       <div className="org-bar">
-        <select className="tag-input" value={game} onChange={(e) => setGame(e.target.value)}>
-          {games.map((g) => (
-            <option key={g.name} value={g.name}>
-              {g.name} ({g.n}명)
-            </option>
-          ))}
-        </select>
+        <Select className="org-game" value={game} options={games.map((g) => [g.name, `${g.name} (${g.n}명)`] as const)} onChange={setGame} />
         <div className="flat-group">
           <button className="mini" disabled={!chart} onClick={() => setName({ mode: 'add', node: null })}>
             <AddIcon />
@@ -116,9 +274,9 @@ export default function OrgView({ tabs }: { tabs: ReactNode }): JSX.Element {
         </div>
       </div>
       {chart && (
-        <div className="org-unplaced card">
+        <div className={`org-unplaced card ${over && over.to !== 'aff' ? 'drop-into' : ''}`} data-drop="none">
           <div className="row-title">
-            소속 미지정 · {unplaced.length}명<span className="dim"> · 눌러서 소속 지정</span>
+            소속 미지정 · {unplaced.length}명<span className="dim"> · 눌러서 소속 지정 · 길게 눌러 옮기기</span>
           </div>
           <div className="chip-row">
             {unplaced.map(chip)}
@@ -127,9 +285,30 @@ export default function OrgView({ tabs }: { tabs: ReactNode }): JSX.Element {
         </div>
       )}
       {chart && (
-        <div className="m-org">
+        <div className="m-org" data-drop="top">
           {branch(null, 0)}
           {!chart.nodes.length && <div className="row-desc pad">아직 소속이 없습니다. 소속 추가를 누르세요.</div>}
+        </div>
+      )}
+      {drag && (
+        <div ref={ghost} className="m-drag-ghost">
+          {drag.name}
+          {over && (
+            <span className="dim">
+              {' · '}
+              {drag.kind === 'char'
+                ? over.to === 'aff'
+                  ? `${nodeOf(over.id)?.name ?? ''}에 지정`
+                  : '소속 해제'
+                : over.to === 'aff'
+                  ? over.where === 'into'
+                    ? `${nodeOf(over.id)?.name ?? ''} 아래로`
+                    : over.where === 'before'
+                      ? '위로'
+                      : '아래로'
+                  : '맨 위 단계로'}
+            </span>
+          )}
         </div>
       )}
       {assign && chart && <AssignSheet c={assign} chart={chart} act={act} onClose={() => setAssign(null)} />}

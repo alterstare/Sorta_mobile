@@ -1495,3 +1495,1979 @@ body:has(.m-review) .toast {
   color: var(--text-dim);
   white-space: nowrap;
 }
+
+/* Field dropdowns (Sorta's Combo.tsx): the field and its list form one shape. */
+.combo {
+  display: flex;
+}
+.picker-series-field .combo-box {
+  height: 34px;
+  border-radius: 17px;
+}
+.picker-series-field .combo.open .combo-box {
+  border-radius: 17px 17px 0 0;
+}
+.picker-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r4);
+  background: var(--bg-1);
+  max-height: 380px;
+  overflow-y: auto;
+  box-shadow: var(--shadow-subtle);
+}
+.picker-sec {
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  color: var(--text-dim);
+  border-top: 1px solid var(--line);
+  background: var(--bg-2);
+}
+.picker-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.picker-opt.sel {
+  background: var(--accent-soft);
+}
+.picker-opt + .picker-opt {
+  border-top: 1px solid var(--line);
+}
+.picker-name {
+  font-weight: 600;
+}
+.picker-series {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+.picker-n {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+}
+.picker-opt.new {
+  color: var(--accent);
+}
+.btn .micon {
+  font-size: 18px;
+}
+
+/* ---------- viewer edit bar ---------- */
+.viewer-img {
+  max-height: calc(100% - 190px);
+  margin-top: -40px;
+}
+.edit-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(900px, calc(100% - 160px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--r6);
+  background: var(--bg-1);
+  color: var(--text);
+  box-shadow: var(--shadow-subtle);
+}
+.edit-sec {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.edit-label {
+  width: 44px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+.edit-none {
+  font-size: 12px;
+  color: var(--muted);
+}
+.edit-picker {
+  flex: 1;
+  min-width: 220px;
+  position: relative;
+}
+.edit-picker .picker-list {
+  position: absolute;
+  bottom: 40px;
+  left: 0;
+  right: 0;
+  z-index: 5;
+}
+.tag-chip.confirmed {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.viewer .edit-bar .flat-group .mini:not(.on) {
+  color: var(--text-tag);
+}
+.viewer .edit-bar .flat-group > * + *::before {
+  background: var(--line);
+}
+
+/* ---------- grid selection ---------- */
+.cell.sel .cell-img {
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.cell.sel .cell-label {
+  color: var(--accent);
+  font-weight: 600;
+}
+.sel-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--accent-soft);
+}
+.sel-count {
+  font-weight: 700;
+  color: var(--accent);
+}
+.sel-picker {
+  position: relative;
+  width: 260px;
+}
+.sel-picker .picker-list {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  right: 0;
+  z-index: 10;
+}
+.nav-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10.5px;
+  line-height: 18px;
+  text-align: center;
+}
+.mini.on .nav-count {
+  background: #fff;
+  color: var(--accent-2);
+}
+.review-q {
+  padding: 12px 14px;
+  border-radius: var(--r4);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+}
+.review-q-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+.review-q-sub {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+.review-q-sub b {
+  color: var(--accent);
+}
+.review-yesno {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.review-yesno .btn {
+  width: 100%;
+}
+.review-yesno .btn:not(.primary) {
+  border-color: var(--line);
+  color: var(--text);
+}
+kbd {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.22);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+.btn:not(.primary) kbd {
+  background: var(--bg-3);
+  color: var(--text-tag);
+}
+.tree-item.variant {
+  padding-left: 52px;
+  font-weight: 400;
+  font-size: 12.5px;
+}
+.review-hint {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.radio-dot {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg-1);
+  transition: border-color 0.12s;
+}
+.radio-dot.on {
+  border-color: var(--accent);
+  background: radial-gradient(circle, var(--accent) 0 5px, var(--bg-1) 6px);
+}
+
+.q-chips {
+  margin: 8px 0 0;
+}
+.tag-chip.struck {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+.outfit-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+.outfit-opt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r3);
+  background: var(--bg-1);
+  font-size: 12px;
+  color: var(--text-tag);
+  cursor: pointer;
+}
+.outfit-opt::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+}
+.outfit-opt.on {
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+.outfit-opt.on::before {
+  border-color: var(--accent);
+  background: radial-gradient(circle, var(--accent) 0 3px, transparent 4px);
+}
+
+/* ---------- learn ---------- */
+.learn-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+.learn-row .tag-input {
+  flex: 1;
+}
+/* 설정 › Gelbooru API 키: user_id · api_key side by side */
+.gel-key {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.gel-key .tag-input {
+  width: 150px;
+}
+.learn-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--r4);
+  background: var(--bg-2);
+}
+.learn-plan .btn.primary {
+  align-self: flex-start;
+}
+/* 직접 학습: the character search with the start button on its right, as tall as the box */
+.learn-folder-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+.learn-folder-picker {
+  flex: 1;
+  min-width: 0;
+}
+.learn-folder-go {
+  flex: none;
+  height: 34px;
+}
+/* 학습한 캐릭터: search, then games (title row folds its characters) */
+.learn-learned-search {
+  margin: 10px 0 4px;
+}
+.learn-series {
+  margin-top: 10px;
+}
+.learn-series .manage-game-title {
+  display: flex;
+  align-items: center;
+  padding: 6px 0;
+  cursor: pointer;
+  user-select: none;
+}
+.learn-series .caret {
+  font-size: 18px;
+  color: var(--text-dim);
+  transition: transform 0.18s ease-out;
+}
+.learn-series .caret.up {
+  transform: rotate(180deg);
+}
+/* the list's text in the normal colour, not grey */
+.learn-series .row-desc,
+.learn-series .mini:not(:hover) {
+  color: var(--text);
+}
+/* A running 학습 job inside its card */
+.learn-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--r4);
+  background: var(--bg-2);
+}
+.learn-progress-head,
+.learn-progress-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.learn-progress-head .mini {
+  margin-left: auto;
+}
+.learn-progress .bar {
+  width: 100%;
+}
+.learn-progress .bar.thin {
+  height: 4px;
+}
+.learn-search-state {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.learn-search-msg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: none;
+  padding: 10px;
+}
+.learn-search-msg .bar {
+  width: 80px;
+  flex-shrink: 0;
+}
+.learn-search-msg.err {
+  color: var(--danger);
+}
+.status-detail {
+  color: var(--text-dim);
+}
+.learn-search {
+  margin-top: 10px;
+}
+.warn-card {
+  border-color: #e08a1e;
+}
+.row > .stepper + .stepper {
+  margin-left: -6px;
+}
+
+/* ---- modal (정리 미리 보기 등) ---- */
+.modal-back {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+.modal {
+  width: min(640px, calc(100vw - 48px));
+  max-height: calc(100vh - 96px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r6);
+  box-shadow: var(--shadow-subtle);
+  padding: 18px 20px;
+  gap: 12px;
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-head h2 {
+  margin: 0;
+}
+.modal-sum {
+  color: var(--text-dim);
+}
+.modal-sum b {
+  color: var(--text);
+}
+.modal-list {
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  min-height: 60px;
+}
+.modal-li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 2px;
+}
+.modal-li + .modal-li {
+  border-top: 1px solid var(--line);
+}
+.dim {
+  color: var(--text-dim);
+}
+.modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---- page title + tabs ---- */
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+.page-head h1 {
+  margin: 0;
+}
+/* 관리: the title on its own line, the tabs below it, then a line
+   (캐릭터 / 소속 / 학습 alike) */
+.page-head.stack {
+  flex-wrap: wrap;
+  row-gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 10px;
+}
+.page-head.stack h1 {
+  flex-basis: 100%;
+}
+
+/* NAS 폴더 추가 (SMB) */
+.modal.nas-modal {
+  width: min(560px, 94vw);
+}
+.nas-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 10px;
+}
+.nas-field .tag-input {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.nas-row {
+  display: flex;
+  gap: 10px;
+}
+.nas-modal .modal-foot {
+  align-items: center;
+  margin-top: 14px;
+}
+.nas-msg {
+  flex: 1;
+}
+.nas-err {
+  color: var(--danger);
+}
+
+/* ---- 캐릭터 관리 ---- */
+.manage-body {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(340px, 420px);
+  gap: 16px;
+  align-items: start;
+}
+
+.manage-game + .manage-game {
+  margin-top: 10px;
+}
+.manage-game-title {
+  font-weight: 600;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.manage-game-title .dim {
+  margin-left: 6px;
+}
+.manage-game-title .manage-sys {
+  font-weight: 400;
+}
+/* 캐릭터 적은 게임: "캐릭터 [2] 명 이하인 게임" */
+.ko-max {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  font-size: 13px;
+}
+.ko-max input.tag-input {
+  width: 64px;
+  min-width: 0;
+  flex: 0 0 64px;
+}
+.manage-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px;
+  border-radius: var(--r3);
+  cursor: pointer;
+}
+.manage-row:hover {
+  background: var(--bg-2);
+}
+.manage-row.sel {
+  background: var(--accent-soft);
+}
+.manage-row.variant {
+  padding-left: 30px;
+  color: var(--text-dim);
+}
+.manage-check {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+}
+.manage-row.sel .manage-check {
+  border-color: var(--accent);
+}
+.manage-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.manage-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.manage-side .card {
+  margin: 0;
+}
+.manage-field {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.manage-merge {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+/* ---- 미확인 ---- */
+.unk-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 8px;
+}
+.unk-card {
+  all: unset;
+  cursor: pointer;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r4);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.unk-card:hover {
+  border-color: var(--accent);
+}
+.unk-card-foot {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px 2px;
+}
+.unk-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.unk-grid.big {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.unk-thumb {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--bg-2);
+  border-radius: var(--r3);
+  overflow: hidden;
+}
+.unk-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.unk-thumb img.blur {
+  filter: blur(14px);
+}
+.unk-grid.big .unk-thumb {
+  cursor: pointer;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.unk-grid.big .unk-thumb.off {
+  outline: none;
+  opacity: 0.35;
+}
+.unk-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.unk-thumb.off .unk-check {
+  background: rgba(0, 0, 0, 0.4);
+}
+.unk-detail {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 16px;
+  align-items: start;
+}
+.unk-side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+.page.manage,
+.page.unknown {
+  --page-w: 1240px;
+}
+/* The top (title, tabs, tools, description) stays put; the area under it
+   is the one scroller, full width so its scrollbar is at the window's edge
+   (the page's centring padding moves onto the two parts). The list card
+   (12px inside all round, corners concentric with the search box: its 16px
+   pill radius + 12px) moves in it like Envelope's album card: its top goes
+   up out of sight, its bottom comes up at the end. The search box sticks at
+   the area's top; the side panel too, scrolling inside when taller. */
+.page.manage {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 28px 0 0;
+}
+.manage-top,
+.manage-scroll {
+  padding-left: max(32px, calc((100% - var(--page-w)) / 2 + 32px));
+  padding-right: max(32px, calc((100% - var(--page-w)) / 2 + 32px));
+}
+.manage-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: 28px;
+}
+/* its scrollbar is drawn inside the list card instead (CardScrollbar) */
+.manage-scroll {
+  scrollbar-width: none;
+}
+.manage-scroll::-webkit-scrollbar {
+  display: none;
+}
+.card-scrollbar {
+  position: fixed;
+  z-index: 3;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--scroll-thumb);
+  cursor: default;
+}
+.card-scrollbar:hover,
+.card-scrollbar.drag {
+  background: var(--scroll-thumb-hover);
+}
+.manage-list {
+  padding: 0 12px 12px;
+  border-radius: 28px;
+}
+.manage-side {
+  position: sticky;
+  top: 0;
+  max-height: calc(var(--area-h, 600px) - 28px);
+  overflow: auto;
+  scrollbar-gutter: stable; /* its scrollbar beside the cards, not over their edge */
+}
+/* Search: sticky at the original 12px from the edge; scrolled down it folds
+   into a round button (the rows show around it) */
+.manage-search {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-top: 12px;
+  margin-bottom: 8px;
+  pointer-events: none;
+}
+.manage-search > * {
+  pointer-events: auto;
+}
+/* one box that shrinks into the round button and grows back */
+.manage-list .search-box {
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+  transition:
+    width 0.22s ease,
+    padding 0.22s ease,
+    box-shadow 0.22s ease;
+}
+.manage-list .search-box input {
+  transition: opacity 0.16s ease;
+}
+.manage-search .search-box > .micon {
+  flex: none;
+  transition: transform 0.22s ease;
+}
+.manage-search.folded .search-box {
+  width: 32px;
+  padding: 0 0 0 7px;
+  cursor: pointer;
+  box-shadow: var(--shadow-subtle);
+}
+.manage-search.folded .search-box input {
+  opacity: 0;
+  pointer-events: none;
+}
+
+
+/* ---- 소속 조직도 ---- */
+.page.org {
+  --page-w: 100%;
+}
+.org-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.org-search {
+  width: 240px;
+}
+.org-search .picker-box {
+  height: 32px;
+  border-radius: 999px;
+}
+.org-search .picker-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 380px;
+  z-index: 30;
+}
+.org-search .picker-opt .micon {
+  font-size: 16px;
+  color: var(--text-dim);
+}
+.org-search .picker-series {
+  margin-left: auto;
+  text-align: right;
+}
+/* search → jump: the found box / chip pulses briefly */
+@keyframes org-flash {
+  0%,
+  60% {
+    box-shadow: 0 0 0 3px var(--accent);
+  }
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+.org-found-flash {
+  animation: org-flash 1.6s ease-out;
+}
+/* the same pulse inside the tree (inset: the tree clips sideways) */
+@keyframes tree-flash {
+  0%,
+  60% {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  100% {
+    box-shadow: inset 0 0 0 2px transparent;
+  }
+}
+.tree .tree-item.tree-flash {
+  animation: tree-flash 1.6s ease-out;
+}
+/* 크게 보기 closed: the picture it showed pulses in the grid */
+.cell.found-flash .cell-img,
+.lrow.found-flash {
+  animation: org-flash 1.6s ease-out;
+}
+/* library search: suggestions drop under the box */
+.lib-search {
+  gap: 0;
+}
+.lib-search .search-box {
+  width: 280px;
+}
+.lib-search .picker-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  width: 400px;
+  z-index: 30;
+}
+.lib-search .picker-opt .micon {
+  font-size: 16px;
+  color: var(--text-dim);
+}
+.lib-search .picker-opt.new .micon {
+  color: var(--accent);
+}
+.lib-search .picker-series {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.lib-search .picker-name {
+  flex: none;
+  max-width: 55%;
+}
+.lib-search .picker-opt.new .picker-name {
+  flex: 1;
+  max-width: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.org-wiki {
+  flex: 1;
+  min-width: 260px;
+  max-width: 420px;
+}
+.link-btn {
+  all: unset;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+.link-btn:hover {
+  text-decoration: underline;
+}
+.org-found {
+  max-width: 760px;
+}
+.org-found-list {
+  max-height: 340px;
+  overflow: auto;
+  margin: 10px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.org-found-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 2px;
+}
+.org-found-row + .org-found-row {
+  border-top: 1px solid var(--line);
+}
+.org-found-row.none {
+  opacity: 0.6;
+}
+.org-found-name {
+  width: 150px;
+  flex: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.org-found-row .combo.org-found-pick {
+  flex: 1;
+  min-width: 0;
+  max-width: 420px;
+}
+.modal .combo.group-game {
+  display: flex;
+}
+.org-unplaced {
+  margin: 8px 0 0;
+}
+.org-unplaced .chip-row {
+  margin-top: 8px;
+}
+.org-scroll {
+  overflow: auto;
+  padding: 8px 0 24px;
+}
+.org-box {
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r4);
+  padding: 8px 10px;
+  min-width: 140px;
+  max-width: 240px;
+  box-shadow: var(--shadow-micro);
+  cursor: grab;
+}
+.org-box.root {
+  cursor: default;
+  border-color: var(--accent);
+}
+/* Drop hints: a purple line outside the box where the dragged box will go
+   (above / below = same level, right = under this box) and what it does. */
+.org-box.drop-chars {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.org-box.drop-before::before,
+.org-box.drop-after::before,
+.org-box.drop-inside::before {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.org-box.drop-before::before,
+.org-box.drop-after::before {
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+.org-box.drop-before::before {
+  top: -7px;
+}
+.org-box.drop-after::before {
+  bottom: -7px;
+}
+.org-box.drop-inside::before {
+  top: 0;
+  bottom: 0;
+  right: -10px;
+  width: 3px;
+}
+.org-box[data-drop-label]::after {
+  content: attr(data-drop-label);
+  position: absolute;
+  z-index: 6;
+  left: calc(100% + 18px);
+  padding: 3px 9px;
+  border-radius: var(--r2);
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--shadow-subtle);
+  pointer-events: none;
+}
+.org-box.drop-before[data-drop-label]::after {
+  top: -7px;
+  transform: translateY(-50%);
+}
+.org-box.drop-after[data-drop-label]::after {
+  bottom: -7px;
+  transform: translateY(50%);
+}
+.org-box.drop-inside[data-drop-label]::after {
+  top: 50%;
+  transform: translateY(-50%);
+}
+/* cut, waiting to be pasted */
+.org-box.cut,
+.org-char.cut {
+  opacity: 0.45;
+  border-style: dashed;
+}
+.org-tools .mini.icon.paste {
+  color: var(--accent);
+}
+/* a box with a paste button keeps its tools visible */
+.org-box:has(.paste) .org-tools {
+  opacity: 1;
+}
+.org-clip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 6px 8px 6px 12px;
+  border: 1px dashed var(--accent);
+  border-radius: var(--r4);
+  background: var(--accent-soft);
+  font-size: 13px;
+}
+.org-clip > span {
+  flex: 1;
+}
+.org-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+}
+.org-name {
+  font-weight: 600;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.org-tools {
+  display: flex;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.org-box:hover .org-tools,
+.org-box.root .org-tools {
+  opacity: 1;
+}
+.org-tools .mini.icon {
+  padding: 2px 4px;
+}
+.org-box .chip-row {
+  margin-top: 6px;
+}
+.org-char {
+  cursor: grab;
+}
+.org-input {
+  width: 100%;
+  height: 28px;
+}
+.org-box.preview {
+  cursor: default;
+}
+.org-box.preview.new {
+  border-style: dashed;
+  border-color: var(--accent);
+}
+.org-preview-title {
+  margin: 14px 0 4px;
+}
+.org-found .modal-head {
+  gap: 8px;
+}
+
+/* =================== 2026-10 UI pass =================== */
+
+/* Pill shapes everywhere (Halftone favorites-chip look): buttons, inputs,
+   search boxes. Cards / panels keep their rounded rectangles. */
+.btn,
+.mini,
+.search-box,
+.tag-input,
+.picker-box,
+.picker-new > input,
+.reset-btn,
+.status-cancel,
+.link-btn {
+  border-radius: 999px;
+}
+
+/* Scrollbars like Halftone: slim rounded thumb, no track. */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+/* thumb translucent like Halftone's: a solid token thumb vanished on panes
+   of the same colour */
+:root {
+  --scroll-thumb: rgba(0, 0, 0, 0.3);
+  --scroll-thumb-hover: rgba(0, 0, 0, 0.45);
+}
+:root[data-theme='dark'] {
+  --scroll-thumb: rgba(255, 255, 255, 0.28);
+  --scroll-thumb-hover: rgba(255, 255, 255, 0.42);
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--scroll-thumb);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scroll-thumb-hover);
+}
+
+/* Settings: section titles purple and larger. */
+.settings .card > h2,
+.settings .card-head h2 {
+  color: var(--accent);
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.row.col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.choice-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r4);
+  background: var(--bg-1);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.12s, background-color 0.12s;
+}
+.choice-card:hover:not(:disabled) {
+}
+.choice-card.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.choice-card:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.choice-radio,
+.menu-radio {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.choice-card.on .choice-radio,
+.menu-opt.on .menu-radio {
+  border-color: var(--accent);
+}
+.menu-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.choice-name {
+  font-weight: 700;
+  font-size: 14px;
+}
+.choice-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+.choice-need {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Library toolbar (Explorer-like): actions · menus · view toggles … search. */
+.toolbar {
+  flex-wrap: nowrap;
+}
+.toolbar .tb-count {
+  margin-left: 17px !important;
+  white-space: nowrap;
+}
+.toolbar .tb-count::before {
+  display: block;
+}
+.toolbar > .spacer {
+  flex: 1;
+}
+.toolbar > .spacer::before,
+.toolbar > .spacer + *::before {
+  display: none;
+}
+.toolbar .search-box {
+  width: 280px;
+  flex: none;
+}
+.mini.icon {
+  width: 32px;
+  padding: 0;
+  font-size: 18px;
+}
+.dropmenu {
+  position: relative;
+}
+.mini.open {
+  background: var(--accent-hover) !important;
+  color: var(--text-hover);
+}
+.dropmenu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  min-width: 170px;
+  padding: 6px;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r4);
+  box-shadow: var(--shadow-subtle);
+  display: flex;
+  flex-direction: column;
+}
+.dropmenu-panel.right {
+  left: auto;
+  right: 0;
+}
+.menu-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: var(--r3);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.menu-opt:hover {
+  background: var(--accent-hover);
+}
+.menu-box {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid var(--muted);
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 13px;
+}
+.menu-opt.on .menu-box,
+.group-pop-opt.on .menu-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.menu-sec {
+  padding: 8px 10px 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.menu-line {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--line);
+}
+
+/* Tree: filtered count in parentheses. */
+.tree-shown {
+  color: var(--accent);
+}
+
+/* Grid cell footer (stars · heart/plus) and list rows. */
+.cell-foot {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 2px;
+}
+.cell-label {
+  height: 22px;
+  padding: 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+.star {
+  display: inline-flex;
+  color: #cfd2dc;
+  cursor: pointer;
+}
+:root[data-theme='dark'] .star {
+  color: #3a3f4d;
+}
+.star.on {
+  color: #f5b301;
+}
+.star.on.preview {
+  color: #f8c94a;
+}
+.seg {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-1);
+  flex: none;
+}
+.seg-btn {
+  width: 26px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-tag);
+  font-size: 14px;
+  cursor: pointer;
+}
+.seg-btn:first-child {
+  border-radius: 999px 0 0 999px;
+}
+.seg-btn:last-child {
+  border-radius: 0 999px 999px 0;
+}
+.seg-btn:only-child {
+  border-radius: 999px;
+}
+.seg-btn + .seg-btn {
+  border-left: 1px solid var(--line);
+}
+.seg-btn:hover {
+  background: var(--accent-hover);
+}
+.seg-btn.heart.on {
+  color: var(--danger);
+}
+.seg-btn.group.on {
+  color: var(--accent);
+}
+.group-pop {
+  position: fixed;
+  z-index: 2000;
+  width: 200px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 5px;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r4);
+  box-shadow: var(--shadow-subtle);
+  display: flex;
+  flex-direction: column;
+}
+.group-pop-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: none;
+  border-radius: var(--r3);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.group-pop-opt:hover {
+  background: var(--accent-hover);
+}
+.group-pop-opt.new {
+  color: var(--accent);
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 var(--r3) var(--r3);
+}
+.group-pop-empty {
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.lrow {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.lrow:hover {
+  background: var(--bg-2);
+}
+.lrow.sel {
+  background: var(--accent-soft);
+}
+.lrow .cell-img {
+  flex: none;
+}
+.lrow-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.lrow-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lrow-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lrow-col {
+  flex: none;
+  width: 56px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.lrow-col.date {
+  width: 118px;
+}
+.lrow-col.num {
+  width: 70px;
+  text-align: right;
+}
+.lrow-act {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: default;
+}
+
+/* Right-click menu */
+.ctx-menu {
+  position: fixed;
+  z-index: 2000;
+  min-width: 190px;
+  padding: 5px;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r4);
+  box-shadow: var(--shadow-subtle);
+  display: flex;
+  flex-direction: column;
+}
+.ctx-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: var(--r3);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ctx-item:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.ctx-item:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.ctx-icon {
+  width: 16px;
+  display: inline-flex;
+  justify-content: center;
+  color: var(--text-dim);
+  font-size: 15px;
+}
+.ctx-label {
+  flex: 1;
+}
+.ctx-item.has-sub {
+  position: relative;
+}
+.ctx-arrow {
+  display: inline-flex;
+  color: var(--muted);
+}
+.ctx-submenu {
+  position: absolute;
+  left: 100%;
+  top: -6px;
+  margin-left: 2px;
+  min-width: 170px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 5px;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r4);
+  box-shadow: var(--shadow-subtle);
+  display: flex;
+  flex-direction: column;
+}
+.ctx-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--line);
+}
+.modal.small {
+  width: min(380px, calc(100vw - 48px));
+}
+
+/* Viewer: rating + favorite next to the title. */
+.viewer-rate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  margin-right: 14px;
+}
+/* rating · favorite · group and the buttons on the middle of the two text
+   lines' ink (the box middle is ~1px above it) */
+.viewer-rate,
+.viewer-top > .flat-group {
+  position: relative;
+  top: 1px;
+}
+/* the viewer is dark in both themes: unset stars must not look lit */
+.viewer-rate .star:not(.on) {
+  color: rgba(255, 255, 255, 0.22);
+}
+/* …and its top bar hovers the dark theme's way (light mode's pale purple
+   fill read as white on the dark backdrop) */
+.viewer-top {
+  --accent-hover: #2f2750;
+  --text-hover: #ffffff;
+  --line: #2b3040;
+}
+/* favorite / group: round buttons, clear of the divider between them */
+.viewer-rate .seg-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50% !important;
+}
+.viewer-rate .seg-btn + .seg-btn {
+  margin-left: 11px;
+}
+.viewer-rate .seg-btn + .seg-btn::before {
+  left: -6px;
+  top: 7px;
+  bottom: 7px;
+}
+
+/* Field dropdowns (Combo.tsx): field + list one shape while open. */
+.combo {
+  position: relative;
+  display: inline-flex;
+  min-width: 220px;
+}
+.combo-box {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 6px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--bg-1);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease-out, border-radius 0.12s ease-out;
+}
+.combo-box:focus-within,
+button.combo-box:focus-visible,
+.combo.open .combo-box {
+  border-color: var(--accent);
+  outline: none;
+}
+.combo.open .combo-box {
+  border-radius: 15px 15px 0 0;
+  border-bottom-color: var(--line);
+}
+.combo-box input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+.combo-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.combo-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-tag);
+  cursor: pointer;
+}
+.combo-arrow:hover {
+  background: var(--accent-hover);
+  color: var(--text-hover);
+}
+.combo .caret {
+  color: var(--text-tag);
+  font-size: 16px;
+  transition: transform 0.18s ease-out;
+}
+.combo .caret.up {
+  transform: rotate(180deg);
+}
+.combo-list {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--accent);
+  border-top: none;
+  border-radius: 0 0 15px 15px;
+  background: var(--bg-1);
+  box-shadow: var(--shadow-subtle);
+  animation: combo-drop 0.12s ease-out;
+}
+@keyframes combo-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.combo-opt {
+  flex: none;
+  padding: 7px 10px;
+  border: none;
+  border-radius: var(--r3);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.combo-opt:hover,
+.combo-opt.sel {
+  background: var(--accent-hover);
+  color: var(--text-hover);
+}
+.combo-opt.on {
+  color: var(--accent);
+  font-weight: 600;
+}
+.combo-box:has(input:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+.picker-series-field .combo,
+.modal .combo.group-game {
+  display: flex;
+}
+.picker-series-field .combo-box {
+  height: 34px;
+  border-radius: 17px;
+}
+.picker-series-field .combo.open .combo-box {
+  border-radius: 17px 17px 0 0;
+}
+.org-bar .combo.org-game {
+  width: 220px;
+}
+
+/* ---------- 관리 (phone, after the PC's 관리): 캐릭터 · 소속 · 학습 ---------- */
+.m-manage-tools {
+  margin: 2px 0 6px;
+}
+.m-manage .hint,
+.m-learn .hint {
+  margin: 0 2px 10px;
+}
+.m-manage-hint {
+  padding: 2px 8px 6px;
+  font-size: 12.5px;
+}
+.m-manage-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 8px;
+}
+.m-manage .manage-check {
+  flex: none;
+}
+.sheet .me-combo {
+  flex: 1;
+  min-width: 0;
+}
+.sheet .manage-merge {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px;
+}
+.m-learn-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.m-learn-name .manage-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-learn-name .dim {
+  font-size: 12px;
+}
+.m-learn .manage-game {
+  margin-top: 18px;
+}
+.m-ko-row {
+  min-width: 0;
+  font-size: 14px;
+}
+.m-ko-file {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-dim);
+  font-size: 13px;
+  padding-left: 4px;
+}
+.m-ko-small {
+  padding: 0 4px;
+  font-size: 14px;
+}
+
+/* 소속: long press + drag. The held item fades, a label follows the finger;
+   drop hints = a purple line above / below the box (same level) or the box
+   filled (into it). */
+.m-org-box {
+  position: relative;
+}
+.m-org-box.drop-into,
+.org-unplaced.drop-into {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.m-org-box.drop-before::before,
+.m-org-box.drop-after::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.m-org-box.drop-before::before {
+  top: -6px;
+}
+.m-org-box.drop-after::before {
+  bottom: -6px;
+}
+.m-dragging > .m-org-box,
+.tag-chip.m-dragging {
+  opacity: 0.4;
+}
+.m-org-dragging {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.m-drag-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  margin: -46px 0 0 -20px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-subtle);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* 캐릭터 편집 시트: one line per field like the PC's editor (label · input ·
+   button), 8px between rows, hints / chips under the input. */
+.m-editor .sheet-sec {
+  padding: 10px 8px 2px;
+}
+.m-editor .manage-field {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 8px;
+  padding: 0 4px;
+}
+.m-editor .manage-field .row-title {
+  min-width: 40px;
+  white-space: nowrap;
+  flex: none;
+  padding: 0;
+  font-size: 13px;
+}
+.m-editor .manage-field .learn-row {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+  gap: 8px;
+}
+.m-editor .learn-row .tag-input,
+.m-editor .me-combo .combo-box {
+  height: 38px;
+}
+.m-editor .manage-field .m-manage-hint,
+.m-editor .manage-field .m-manage-chips {
+  flex-basis: 100%;
+  padding: 0 0 0 48px;
+}
+.m-editor .sheet-opt {
+  min-height: 38px;
+}
+.m-editor .sheet-new {
+  margin: 6px 4px 0;
+}
+.m-editor .sheet-new .tag-input {
+  height: 38px;
+}
+.m-ko-small {
+  white-space: nowrap;
+}
+
+/* Line breaks: descriptions wrap between words (the PC's .row-desc breaks
+   anywhere — its paths), long runs still break; no one-word last lines. */
+.row-desc {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.hint,
+.row-desc,
+.m-manage-hint,
+.sheet-sec {
+  text-wrap: pretty;
+}
+/* 설정 › LLM 공급자: a dropdown (six buttons don't fit a phone row) */
+.llm-provider {
+  min-width: 150px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}

@@ -53,6 +53,22 @@ user's spec (`Viewer.tsx`, `Review.tsx`: swipe left 건너뛰기, right 확정; 
 2.5 rows). 관리: 캐릭터 (이름 · 소속) and 소속 (indented tree, 미지정 sticky, tap to
 assign, add / rename). Phone styles: `mobile.css` (after the desktop `styles.css`).
 Android back: `touch.ts` `useBack` stack → App.
+관리 (2026-11-29, after the PC's 관리): tabs 캐릭터 · 소속 · 학습. 캐릭터 = list (long press = select
+several, sel-bar) → editor sheet (`.m-editor`: one line per field — 이름 · 별칭 · 게임 이동 · 소속,
+2+ = 합치기); 한글 이름 sheet (`KoNames.tsx` + `backend/names.ts`, port of desktop koNames: SchaleDB /
+명부 이미지 / 게임 이름 / 캐릭터 적은 게임) with the LLM of 설정 › LLM (key on the phone only;
+`backend/llm.ts`). External requests go through CapacitorHttp (`backend/net.ts`). 소속 = long press a
+chip / box head, drag (document touchmove passive:false, edge auto-scroll): chip → box / 미지정, box →
+above / below (top / bottom 30%) or into. 학습 = Danbooru tag search (safebooru.donmai.us — answers the
+phone's HTTP with a Cloudflare challenge (403) where the PC passes; then the typed name is reserved and
+the PC resolves it) → `learn` edit in its own `*-learn.json` file (cancel rewrites / removes it);
+PC Sorta learns them when it applies the files (host `resolveTags` → `learnJob`).
+New edit ops (mobile.ts v2): aliases · moveChar · merge · moveAff · names · learn.
+폴더 분류 (2026-11-29, the PC's): + sheet section 폴더 — 정리 폴더 ('.') and the PC's 원본
+폴더 (`pack.roots`, files with `r`) with pictures; hidden ones in `LibraryFilter.folders` /
+settings `libFolders`, applied in `model.visible` (tree counts + list).
+Testing gotcha: `am force-stop` soon after an edit loses the WebView localStorage journal (files on
+the NAS stay) — let the app pause first.
 Restart restore (`session.ts`): Android may kill the app in the background; view, list
 (node / 검색 / random seed), 크게 보기 picture (by id), scroll tops, 검토 place and folded
 tree rows go to localStorage `sorta-session` on every change (scroll on leave — pause /

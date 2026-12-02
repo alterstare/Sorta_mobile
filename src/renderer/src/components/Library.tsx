@@ -1,5 +1,5 @@
 // 라이브러리 (phone): search box with the sort icon at its right end, then
-// ↑↓ · 전체 · 즐겨찾기 … + (분류 · 그룹 · 보기 · 마스킹), then the grid.
+// ↑↓ · 전체 · 즐겨찾기 … + (분류 · 그룹 · 폴더 · 보기 · 마스킹), then the grid.
 // The tree is in the ☰ menu.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { JSX } from 'react'
@@ -129,7 +129,10 @@ export default function Library(): JSX.Element {
     if (next.length) setRatings(next)
   }
   const groupSel = (filter.groups ?? []).filter((id) => groups.some((g) => g.id === id))
-  const narrowed = !isAll || groupSel.length > 0
+  const folders = tree?.folders ?? []
+  const hiddenFolders = (filter.folders ?? []).filter((p) => folders.some((f) => f.path === p))
+  const setFolderFilter = useStore((s) => s.setFolderFilter)
+  const narrowed = !isAll || groupSel.length > 0 || hiddenFolders.length > 0
 
   // 전체 / 즐겨찾기 counts within the open node
   const favCount = useMemo(() => images.filter((i) => i.favorite).length, [images])
@@ -224,7 +227,7 @@ export default function Library(): JSX.Element {
               즐겨찾기 {favCount.toLocaleString()}
             </button>
             <span className="spacer" />
-            <button className={`mini icon ${narrowed ? 'on' : ''}`} title="분류 · 그룹 · 보기 · 마스킹" onClick={() => setMoreOpen(true)}>
+            <button className={`mini icon ${narrowed ? 'on' : ''}`} title="분류 · 그룹 · 폴더 · 보기 · 마스킹" onClick={() => setMoreOpen(true)}>
               <AddIcon />
             </button>
           </div>
@@ -337,6 +340,22 @@ export default function Library(): JSX.Element {
           >
             <AddIcon />새 그룹
           </button>
+          {/* 폴더 분류 (the PC's): 정리 폴더 and the 원본 폴더 pictures still wait in; ticked = shown */}
+          <div className="sheet-sec">폴더</div>
+          <Opt box on={!hiddenFolders.length} onClick={() => setFolderFilter([])}>
+            모든 폴더
+          </Opt>
+          {folders.map((f) => (
+            <Opt
+              key={f.path}
+              box
+              on={!hiddenFolders.includes(f.path)}
+              onClick={() => setFolderFilter(hiddenFolders.includes(f.path) ? hiddenFolders.filter((x) => x !== f.path) : [...hiddenFolders, f.path])}
+            >
+              {f.path === '.' ? '정리 폴더' : (f.path.split(/[\\/]/).filter(Boolean).pop() ?? f.path)}
+              <span className="dim"> {f.count.toLocaleString()}</span>
+            </Opt>
+          ))}
           <div className="sheet-sec">보기</div>
           {SIZES.map(([k, l]) => (
             <Opt key={k} on={settings?.thumbSize === k} onClick={() => void saveSettings({ thumbSize: k })}>

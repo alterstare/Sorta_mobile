@@ -5,8 +5,11 @@ import type {
   CharacterHit,
   ImageItem,
   LibraryFilter,
+  LearnReservation,
   LibraryTree,
   ManagedCharacter,
+  NameChange,
+  NamePlan,
   OrgChart,
   ProgressEvent,
   Rating,
@@ -71,7 +74,7 @@ export interface Api {
   appVersion: () => Promise<string>
 
   // library (each change is one 되돌리기 step)
-  tree: (ratings?: RatingPick[], groups?: number[]) => Promise<LibraryTree>
+  tree: (ratings?: RatingPick[], groups?: number[], folders?: string[]) => Promise<LibraryTree>
   images: (f: LibraryFilter) => Promise<ImageItem[]>
   imageUrl: (path: string) => string // a picture, or "thumb\npath" (review references)
   thumbUrl: (thumb: string, path: string) => string
@@ -104,6 +107,22 @@ export interface Api {
   addAffiliation: (series: string, name: string, parentId: number | null) => Promise<number>
   renameAffiliation: (id: number, name: string) => Promise<void>
   placeCharacters: (ids: number[], affiliationId: number | null) => Promise<void>
+  setAliases: (id: number, aliases: string[]) => Promise<void>
+  setSeries: (ids: number[], series: string) => Promise<void> // to another game (소속 cleared)
+  mergeCharacters: (ids: number[], into: number) => Promise<void>
+  moveAffiliation: (id: number, parentId: number | null, index: number) => Promise<void>
+  // 한글 이름 (관리 › 캐릭터): proposals, then applyNames sets the checked ones
+  gameDataSite: (series: string) => string | null
+  namesFromGameData: (series: string) => Promise<NamePlan>
+  namesFromRoster: (series: string, data: string, mime: string) => Promise<NamePlan> // data = base64
+  namesForTitles: () => Promise<NamePlan>
+  namesForSmallGames: (maxChars: number) => Promise<NamePlan>
+  applyNames: (changes: NameChange[], source: string) => Promise<number>
+  // 학습 예약: searched on Danbooru here, learned by the PC when it next runs
+  booruTags: (q: string) => Promise<{ name: string; post_count: number }[]>
+  learnReserve: (tags: string[]) => Promise<void>
+  learnReserved: () => Promise<LearnReservation[]>
+  learnCancel: (tag: string) => Promise<void>
   pendingEdits: () => number // changes the PC hasn't taken yet
   // 삭제: hidden here at once; the PC moves the originals into <정리 폴더>/삭제됨
   trash: (ids: number[]) => Promise<void>

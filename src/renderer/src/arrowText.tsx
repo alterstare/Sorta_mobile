@@ -34,7 +34,8 @@ const KEY: Record<string, Icon> = {
 
 export function arrowText(text: string): ReactNode {
   if (!/[←→↑↓↔⬆]/.test(text)) return text
-  return text.split(/("[^"]*"|“[^”]*”|\([←→↑↓]\)|\+[←→↑↓]|[←→↑↓↔⬆])/).map((part, i) => {
+  const parts = text.split(/("[^"]*"|“[^”]*”|\([←→↑↓]\)|\+[←→↑↓]|[←→↑↓↔⬆])/)
+  return parts.map((part, i) => {
     if (/^["“]/.test(part)) return part
     if (part.length === 2 && part[0] === '+' && KEY[part[1]]) {
       const K = KEY[part[1]]
@@ -54,6 +55,14 @@ export function arrowText(text: string): ReactNode {
       )
     }
     const D = DIRECTION[part]
-    return D ? <D key={i} className="txt-arrow" /> : part
+    if (D) return <D key={i} className="txt-arrow" />
+    // the words either side of an arrow stay on its line ("설정 → LLM" never
+    // splits): the spaces next to it don't break, word joiners hold the icon
+    const before = /^[←→↑↓↔⬆]$/.test(parts[i - 1] ?? '')
+    const after = /^[←→↑↓↔⬆]$/.test(parts[i + 1] ?? '')
+    let t = part
+    if (before) t = '\u2060' + t.replace(/^ /, '\u00a0')
+    if (after) t = t.replace(/ $/, '\u00a0') + '\u2060'
+    return t
   })
 }
